@@ -19,11 +19,24 @@ const toFileUrl = (path: string) => {
   }
 
   const normalizedPath = path.replace(/\\/g, '/');
-  const prefixedPath = normalizedPath.startsWith('/')
-    ? normalizedPath
-    : `/${normalizedPath}`;
 
-  return `file://${encodeURI(prefixedPath)}`;
+  // Absolute: Unix "/" or Windows drive letter "C:/"
+  const isAbsolute =
+    normalizedPath.startsWith('/') || /^[a-zA-Z]:\//.test(normalizedPath);
+
+  let absolutePath: string;
+  if (isAbsolute) {
+    absolutePath = normalizedPath.startsWith('/')
+      ? normalizedPath
+      : `/${normalizedPath}`;
+  } else {
+    // Relative path – resolve against cwd so Electron can locate the file
+    const cwd = (globalThis.process?.cwd?.() ?? '').replace(/\\/g, '/');
+    const base = cwd.startsWith('/') ? cwd : `/${cwd}`;
+    absolutePath = `${base}/${normalizedPath}`;
+  }
+
+  return `file://${encodeURI(absolutePath)}`;
 };
 
 export const parseChatMessageAttachment = (
