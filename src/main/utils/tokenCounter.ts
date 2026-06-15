@@ -42,6 +42,9 @@ export const countTokens = (message: string | ModelMessage): number => {
   if(!message?.content){
     return 0;
   }
+  if (Array.isArray(message.content) && message.content.length === 0) {
+    return 0;
+  }
   if (typeof message.content === 'string' && message.content) {
     tokenString += message.content;
   } else if (Array.isArray(message.content)) {
@@ -71,12 +74,9 @@ export const countTokens = (message: string | ModelMessage): number => {
           } else {
             if (part.output["type"] =="text" && part.output["text"]) {
                 tokenString += part.output["text"]
+            } else {
+                tokenString += JSON.stringify(part.output);
             }
-
-            // const jsonString = JSON.stringify(part.output);
-            // tokenString += JSON.stringify(part.output);
-            // minus some tokens for JSON
-            // overhead -= 12;
           }
         }
       } else {
