@@ -1,3 +1,4 @@
+import path from 'path';
 import type { FileUIPart } from 'ai';
 
 export type ParsedChatMessageAttachment = {
@@ -13,17 +14,26 @@ export type ChatMessageAttachmentPart = FileUIPart &
 
 const ATTACHMENT_ATTRIBUTE_PATTERN = /(\w+)="([^"]*)"/g;
 
-const toFileUrl = (path: string) => {
-  if (/^(data|file|https?):/i.test(path)) {
-    return path;
+const toFileUrl = (filePath: string) => {
+  if (/^(data|file|https?):/i.test(filePath)) {
+    return filePath;
   }
 
-  const normalizedPath = path.replace(/\\/g, '/');
-  const prefixedPath = normalizedPath.startsWith('/')
-    ? normalizedPath
-    : `/${normalizedPath}`;
+  const normalized = filePath.replace(/\\/g, '/');
 
-  return `file://${encodeURI(prefixedPath)}`;
+  // Windows drive-letter absolute (e.g. C:/Users/noah/file.pdf)
+  if (/^[a-zA-Z]:\//.test(normalized)) {
+    return `file://${encodeURI(normalized)}`;
+  }
+
+  // Relative path — resolve against cwd to produce a platform-openable file URL
+  if (!normalized.startsWith('/')) {
+    const resolved = path.resolve(filePath).replace(/\\/g, '/');
+    return `file://${encodeURI(resolved)}`;
+  }
+
+  // Unix absolute path
+  return `file://${encodeURI(normalized)}`;
 };
 
 export const parseChatMessageAttachment = (
