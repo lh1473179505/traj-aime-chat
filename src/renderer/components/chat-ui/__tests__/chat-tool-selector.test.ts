@@ -2,7 +2,7 @@ import { Tool, ToolType } from '@/types/tool';
 import {
   groupSkillsByRepo,
   toggleSkillGroupSelection,
-} from './chat-tool-selector';
+} from '../chat-tool-selector';
 
 const createSkill = (overrides: Partial<Tool>): Tool => ({
   id: 'skill:test',
@@ -52,6 +52,37 @@ describe('groupSkillsByRepo', () => {
         id: 'source-b',
         name: 'source-b',
         skills: [expect.objectContaining({ id: 'skill:three' })],
+      },
+    ]);
+  });
+  it('merges repos that differ only by trailing slash or .git suffix into one group', () => {
+    const grouped = groupSkillsByRepo([
+      createSkill({
+        id: 'skill:a',
+        name: 'A',
+        repo: 'https://github.com/example/source-a',
+      }),
+      createSkill({
+        id: 'skill:b',
+        name: 'B',
+        repo: 'https://github.com/example/source-a.git',
+      }),
+      createSkill({
+        id: 'skill:c',
+        name: 'C',
+        repo: 'https://github.com/example/source-a/',
+      }),
+    ]);
+
+    expect(grouped).toEqual([
+      {
+        id: 'https://github.com/example/source-a',
+        name: 'example/source-a',
+        skills: [
+          expect.objectContaining({ id: 'skill:a' }),
+          expect.objectContaining({ id: 'skill:b' }),
+          expect.objectContaining({ id: 'skill:c' }),
+        ],
       },
     ]);
   });

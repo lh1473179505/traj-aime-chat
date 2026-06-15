@@ -31,6 +31,10 @@ export type SkillToolListItem = Tool | SkillToolGroup;
 const isSkillToolGroup = (tool: SkillToolListItem): tool is SkillToolGroup =>
   'skills' in tool;
 
+const normalizeRepoKey = (repo: string): string => {
+  return repo.replace(/\.git$/, '').replace(/\/+$/, '');
+};
+
 const getRepoDisplayName = (repo: string) => {
   const parts = repo.split('/').filter(Boolean);
   if (parts.length > 1) {
@@ -47,17 +51,18 @@ export const groupSkillsByRepo = (skills: Tool[]): SkillToolListItem[] => {
     if (!skill.repo) {
       groupedSkills.push(skill);
     } else {
+      const repoKey = normalizeRepoKey(skill.repo);
       const existingGroup = groupedSkills.find(
         (item): item is SkillToolGroup =>
-          isSkillToolGroup(item) && item.id === skill.repo,
+          isSkillToolGroup(item) && item.id === repoKey,
       );
 
       if (existingGroup) {
         existingGroup.skills.push(skill);
       } else {
         groupedSkills.push({
-          id: skill.repo,
-          name: getRepoDisplayName(skill.repo),
+          id: repoKey,
+          name: getRepoDisplayName(repoKey),
           skills: [skill],
         });
       }
