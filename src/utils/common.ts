@@ -6,12 +6,13 @@ export const truncateText = (
     return text; // 如果原文本小于最大长度，则直接返回
   }
 
-  // 计算前后部分的字符数
-  const halfLength = Math.floor((maxLength - 100) / 2); // 保留前后各一半，留出省略的"..."
+  const separator = '\n...[truncated]...\n';
+  // 计算前后部分的字符数，确保 halfLength 至少为 1
+  const halfLength = Math.max(1, Math.floor((maxLength - separator.length) / 2));
 
   // 获取前后字符和省略的部分
   const front = text.slice(0, halfLength);
   const back = text.slice(-halfLength);
 
-  return `${front}\n...[truncated]...\n${back}`;
+  return `${front}${separator}${back}`;
 };
