@@ -71,12 +71,9 @@ export const countTokens = (message: string | ModelMessage): number => {
           } else {
             if (part.output["type"] =="text" && part.output["text"]) {
                 tokenString += part.output["text"]
+            } else {
+                tokenString += JSON.stringify(part.output);
             }
-
-            // const jsonString = JSON.stringify(part.output);
-            // tokenString += JSON.stringify(part.output);
-            // minus some tokens for JSON
-            // overhead -= 12;
           }
         }
       } else {
