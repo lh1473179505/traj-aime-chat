@@ -30,7 +30,7 @@ export const getToolMessageDescription = (toolName: string, input: any) => {
     case 'TextToSpeech':
       return input?.text;
     case 'TaskUpdate':
-      return '#' + input?.taskId;
+      return input?.taskId ? `#${input.taskId}` : undefined;
     case 'Vision':
       return input?.prompt;
     case 'LibSQLListTable':
