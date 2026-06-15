@@ -357,6 +357,7 @@
     "uuid": "^13.0.0",
     "vaul": "^1.1.2",
     "vercel-minimax-ai-provider": "^0.0.2",
+    "vitest": "^4.1.9",
     "webpack": "^5.98.0",
     "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cli": "^6.0.1",

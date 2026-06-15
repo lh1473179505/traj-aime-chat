@@ -43,10 +43,10 @@ export const parseChatMessageAttachment = (
 
   const { id, name, path, size, mimeType } = attributes;
 
-  if (!id || !name || !path || !size || !mimeType) {
+  if (!id || !name || !path || !size) {
     return null;
   }
-  return { id, name, path, size, mimeType };
+  return { id, name, path, size, ...(mimeType ? { mimeType } : {}) };
 };
 
 export const toChatMessageAttachmentPart = (
