@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import {
   parseChatMessageAttachment,
   toChatMessageAttachmentPart,
@@ -14,6 +15,20 @@ describe('chat message attachment parser', () => {
       path: '/Users/noah/My File.pdf',
       name: 'My File.pdf',
       size: '42 KB',
+    });
+  });
+
+  it('preserves mimeType when explicitly provided in the attachment marker', () => {
+    expect(
+      parseChatMessageAttachment(
+        '<attachment id="File #3" path="/tmp/photo.png" name="photo.png" size="8 KB" mimeType="image/png">',
+      ),
+    ).toEqual({
+      id: 'File #3',
+      path: '/tmp/photo.png',
+      name: 'photo.png',
+      size: '8 KB',
+      mimeType: 'image/png',
     });
   });
 
